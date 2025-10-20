@@ -70,3 +70,40 @@ Is there a value for y such that for all x > 0 and $\gamma$ ∈ [0,1], $\pi$*($S
 When y = 0, $a_2$ from $S_0$ leads to $S_2$, which then cycles back to $S_0$ with only a reward of 1, never reaching the state $S_3$ that would give a greater reward. Meanwhile, taking action $a_1$ leads to $S_1$, which (for any x > 0) has a positive probability of reaching $S_3$ with reward 10, making $\pi$*($S_0$) = $a_1$ optimal.
 
 ### Question 5: Value Iteration Implementation
+
+**Setup.** Consider the following MDP with discount factor \( \gamma = 0.9 \), transition parameters \( x = 0.25 \) and \( y = 0.25 \), and stopping tolerance \( \theta = 10^{-4} \).  
+States: \( \{S0, S1, S2, S3\} \).  
+Available actions:  
+- \( A(S0) = \{a1, a2\} \)  
+- \( A(S1) = A(S2) = A(S3) = \{a0\} \)
+
+State rewards: \( R(S0)=0 \), \( R(S1)=0 \), \( R(S2)=1 \), \( R(S3)=10 \).
+
+Non-zero transitions:  
+- \( T(S0,a1) = S1 \) (deterministic)  
+- \( T(S0,a2) = S2 \) (deterministic)  
+- \( T(S1,a0) = (1-x)\,S1 \) or \( x\,S3 \)  
+- \( T(S2,a0) = y\,S3 \) or \( (1-y)\,S0 \)  
+- \( T(S3,a0) = S0 \) (deterministic)
+
+**Algorithm.** We apply *Value Iteration*, updating
+\[
+V_{k+1}(s) \;=\; \max_{a\in A(s)} \Big\{ R(s) \;+\; \gamma \sum_{s'} P(s'\mid s,a)\, V_k(s') \Big\}
+\]
+until \( \max_s |V_{k+1}(s)-V_k(s)| < \theta \).  
+For states with multiple actions (only \( S0 \)), ties are broken in favor of **a1** to keep the result deterministic.
+
+**Results (x=y=0.25, \( \gamma=0.9 \))**  
+Converged in **93 iterations**. The optimal value function \( V^* \) and greedy policy \( \pi^* \) are:
+
+| State |     V*     | \( \pi^*(\text{state}) \) |
+|:-----:|-----------:|:-------------------------:|
+|  S0   | 14.184744  | a1 |
+|  S1   | 15.760926  | a0 |
+|  S2   | 15.697003  | a0 |
+|  S3   | 22.766180  | a0 |
+| (metadata) | iterations=93 | (—) |
+
+**Remarks.**
+- \( S0 \) selects **a1** because it leads directly to \( S1 \), which has a chance to transition to \( S3 \)—the high-reward state—yielding a higher expected return than going to \( S2 \) via **a2** under \( x=y=0.25 \).
+- All other states have a single available action (**a0**).
